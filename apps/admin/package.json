@@ -36,9 +36,7 @@
     "zod": "^4.6.6"
   },
   "eslintConfig": {
-    "extends": [
-      "../../packages/config/eslint/react-native.js"
-    ]
+    "extends": ["../../packages/config/eslint/react-native.js"]
   },
   "devDependencies": {
     "@babel/core": "^7.24.0",
@@ -56,9 +54,7 @@
   "expo": {
     "doctor": {
       "reactNativeDirectoryCheck": {
-        "exclude": [
-          "node_modules/@billetterie"
-        ]
+        "exclude": ["node_modules/@billetterie"]
       }
     }
   }
