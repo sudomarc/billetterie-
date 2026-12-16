@@ -1,7 +1,3 @@
 packages:
   - apps/*
   - packages/*
-
-# Expo SDK 51 / Metro in this monorepo cannot resolve PNPM's isolated symlink layout.
-# Hoist dependencies until the project is migrated to an Expo SDK with isolated-linker support.
-nodeLinker: hoisted
