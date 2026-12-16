@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Image, View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { supabase } from '@/lib/providers';
 
 export default function LoginScreen() {
@@ -43,7 +43,8 @@ export default function LoginScreen() {
     >
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.logoContainer}>
-          <Text style={styles.logoText}>Billetterie</Text>
+          {/* eslint-disable-next-line @typescript-eslint/no-var-requires */}
+          <Image source={require('../../../assets/logo.png') as number} style={styles.logo} resizeMode="contain" />
           <Text style={styles.logoSubtext}>Administration</Text>
         </View>
 
@@ -120,6 +121,11 @@ const styles = StyleSheet.create({
   logoContainer: {
     alignItems: 'center',
     marginBottom: 40,
+  },
+  logo: {
+    width: 120,
+    height: 120,
+    marginBottom: 8,
   },
   logoText: {
     fontSize: 32,
