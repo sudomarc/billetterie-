@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -85,6 +86,8 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
+      {/* eslint-disable-next-line @typescript-eslint/no-var-requires */}
+      <Image source={require('../../assets/logo.png') as number} style={styles.logo} resizeMode="contain" />
       <Text style={styles.title}>Événements</Text>
       <TextInput
         style={styles.search}
@@ -123,6 +126,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: '#f8fafc' },
+  logo: { width: 80, height: 80, alignSelf: 'center', marginBottom: 8 },
   title: { fontSize: 24, fontWeight: '700', color: '#1e293b', marginBottom: 12 },
   search: {
     borderWidth: 1,
