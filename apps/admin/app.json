@@ -2,40 +2,30 @@
   "expo": {
     "name": "Billetterie Admin",
     "slug": "billetterie-admin",
+    "scheme": "billetterie-admin",
     "version": "0.1.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#1e40af"
-    },
-    "assetBundlePatterns": ["**/*"],
+    "platforms": [
+      "android",
+      "ios"
+    ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.carbone.billetterie.admin"
+      "bundleIdentifier": "com.carbone.billetterie.admin",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Cette application utilise la caméra pour scanner les QR codes des billets."
+      }
     },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1e40af"
-      },
       "package": "com.carbone.billetterie.admin",
-      "permissions": ["CAMERA", "VIBRATE"]
-    },
-    "web": {
-      "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "permissions": [
+        "CAMERA",
+        "VIBRATE"
+      ]
     },
     "plugins": [
-      "expo-router",
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Cette application a besoin d'accéder à la caméra pour scanner les QR codes des billets."
-        }
-      ]
+      "expo-router"
     ],
     "experiments": {
       "typedRoutes": true
@@ -51,9 +41,6 @@
     "owner": "sudomarc",
     "runtimeVersion": {
       "policy": "appVersion"
-    },
-    "updates": {
-      "url": "https://u.expo.dev/xxx"
     }
   }
 }

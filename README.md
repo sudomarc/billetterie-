@@ -1,102 +1,110 @@
 # Billetterie CARBONE
 
-Plateforme de billetterie événementielle — espace client public + administration mobile (Android).
+Plateforme de billetterie événementielle composée de **deux applications mobiles natives** partageant un backend.
 
-## 📋 Gouvernance & Documentation
+## Applications
+
+| Application | Dossier | Utilisateurs | Plateformes |
+| --- | --- | --- | --- |
+| **Client** | `apps/client` | Public : découverte, achat et accès aux billets | Android et iOS |
+| **Admin** | `apps/admin` | Propriétaire, associés et contrôleurs | Android et iOS |
+
+La démonstration initiale cible Android. iOS reste dans la cible produit.
+
+**Il n'existe pas de site web public dans ce produit.** Aucun frontend Next.js, catalogue web, page événement HTML ou version web séparée n'est prévu. Les liens d'événements sont des liens profonds qui ouvrent l'événement dans l'application client. Les liens universels HTTPS et le comportement lorsqu'aucune application n'est installée restent à configurer lorsque le domaine sera décidé.
+
+## Architecture
+
+- **Applications** : Expo / React Native, TypeScript.
+- **Backend partagé** : Supabase / PostgreSQL, Auth, RLS, Storage et fonctions serveur.
+- **Code partagé** : packages TypeScript pour les types, schémas, règles métier et utilitaires.
+- **Monorepo** : pnpm workspaces + Turborepo.
+- **CI** : GitHub Actions — lint, vérification TypeScript, tests, export natif et sécurité.
+- **Distribution** : Android et iOS via EAS Build, après configuration des profils et identifiants.
+
+Les deux applications n'accordent aucun privilège par leur seule interface. Les autorisations, calculs financiers, paiements et opérations de stock sont validés côté backend.
+
+## Gouvernance & documentation
 
 | Document | Description |
-|----------|-------------|
-| [`AGENTS.md`](AGENTS.md) | Règles de travail pour agents et développeurs (workflow, conventions, sécurité) |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Guide de contribution : branches, commits, PR, revues, tests, standards |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records (décisions techniques majeures) |
-| [Cahier des charges Notion](https://app.notion.com/p/43731ae8429b81a2bf3bf5a2b8dc78b1) | Spécifications produit validées |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Règles obligatoires de travail, architecture, sécurité et qualité |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, commits, PR, revues et contrôles |
+| [docs/adr/](docs/adr/) | Décisions d'architecture |
+| [Cahier des charges Notion](https://app.notion.com/p/43731ae8429b81a2bf3bf5a2b8dc78b1) | Référence fonctionnelle du produit |
 
-## 🏗 Architecture (décidée dans l'ADR #1)
+## Démarrage rapide
 
-- **Web public** : Next.js 15 (App Router) + TypeScript
-- **Admin mobile** : Expo / React Native (Android demo, iOS ultérieur)
-- **Backend / DB** : Supabase (PostgreSQL) + Auth + Realtime + Storage
-- **Monorepo** : Turborepo + pnpm workspaces
-- **Partage** : Packages `shared` (types, schémas Zod, utils, constantes)
-- **CI/CD** : GitHub Actions (lint, typecheck, test, build, security)
-- **Déploiement** : Vercel (web) + EAS Build (mobile)
-
-## 🚀 Démarrage rapide
-
-> **Prérequis** : Node.js 20+, pnpm 9+, Docker (pour Supabase local), GitHub CLI (`gh`)
+Prérequis : Node.js 20+, pnpm 9+, Git et un environnement Expo/Android pour l'exécution sur appareil ou émulateur.
 
 ```bash
-# Cloner et installer
 git clone https://github.com/sudomarc/billetterie-.git
 cd billetterie-
 pnpm install
-
-# Configuration locale
-cp .env.example .env.local  # Remplir les valeurs
-pnpm supabase:start         # Démarre Supabase local (Docker)
-pnpm db:migrate             # Applique les migrations
-pnpm db:seed                # Données de test (optionnel)
-
-# Développement
-pnpm dev                    # Lance web (Next.js) + mobile (Expo)
+cp .env.example .env.local
 ```
 
-## 📦 Structure du monorepo
+Configurer dans `.env.local` les variables Supabase documentées dans `.env.example`.
 
-```
-billetterie-/
-├── apps/
-│   ├── web/                # Next.js — espace client public
-│   └── admin/              # Expo — application d'administration (Android)
-├── packages/
-│   ├── shared/             # Types, schémas Zod, utils, constantes partagés
-│   ├── ui/                 # Composants UI partagés (futur)
-│   └── config/             # Config ESLint, TypeScript, Prettier partagées
-├── supabase/
-│   ├── migrations/         # Migrations SQL versionnées
-│   └── seed/               # Données de test synthétiques
-├── docs/
-│   └── adr/                # Architecture Decision Records
-├── .github/
-│   └── workflows/          # GitHub Actions CI/CD
-├── AGENTS.md               # Règles agents/développeurs
-├── CONTRIBUTING.md         # Guide de contribution
-├── turbo.json              # Configuration Turborepo
-├── pnpm-workspace.yaml     # Workspaces pnpm
-└── package.json            # Scripts racine
-```
-
-## 🧪 Tests & Qualité
+Démarrer les deux applications :
 
 ```bash
-# Tous les contrôles (comme en CI)
-pnpm check                  # lint + typecheck + test + build
-
-# Individuellement
-pnpm lint                   # ESLint
-pnpm typecheck              # TypeScript
-pnpm test                   # Vitest (unit + intégration)
-pnpm test:e2e               # Playwright (E2E)
-pnpm build                  # Build toutes les apps
+pnpm dev
 ```
 
-## 🔐 Secrets & Environnements
+Ou démarrer une application individuellement :
 
-| Fichier | Usage | Commit |
-|---------|-------|--------|
-| `.env.local` | Développement local | ❌ Non (gitignore) |
-| `.env.test` | Tests CI | ❌ Non (gitignore) |
-| GitHub Environments | Staging / Production | ✅ Via UI GitHub |
-| Vercel / Supabase Dashboard | Prod | ✅ Via UI respective |
+```bash
+pnpm --filter @billetterie/client start
+pnpm --filter @billetterie/admin start
+```
 
-**Règle absolue** : Aucun secret en clair dans le code ou l'historique git.
+## Commandes qualité
 
-## 📱 Démonstration Android
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm check
+```
 
-L'application d'administration Expo cible Android pour la démo initiale.
-- Build : `pnpm --filter admin build:android` (EAS Build)
-- APK de démo généré via CI sur tag `demo/*`
+`pnpm build` exporte les bundles natifs Android et iOS des deux applications. Il ne construit aucun bundle web.
 
-## 📄 Licence
+## Structure
+
+```text
+billetterie-/
+├── apps/
+│   ├── client/              # Application client native Expo
+│   └── admin/               # Application admin native Expo
+├── packages/
+│   ├── shared/              # Types, schémas, domaine et utilitaires
+│   └── config/              # Configurations TypeScript, ESLint, Prettier
+├── supabase/
+│   ├── migrations/
+│   └── seed/
+├── docs/
+│   └── adr/
+├── .github/workflows/
+├── AGENTS.md
+├── CONTRIBUTING.md
+├── package.json
+├── pnpm-workspace.yaml
+└── turbo.json
+```
+
+## Environnements et secrets
+
+- Les secrets ne sont jamais commités.
+- Les applications mobiles utilisent les variables publiques Expo pour l'URL Supabase et la clé anon.
+- Les clés privées, clés Mobile Money et secrets de webhook restent côté serveur.
+- Les migrations et tests utilisent une base locale ou éphémère, jamais la production.
+
+## État
+
+Le dépôt constitue le socle technique. Les parcours métier listés dans les issues restent à implémenter et à valider ; la présence des deux applications ne signifie pas que tous les flux client ou d'administration sont déjà disponibles.
+
+## Licence
 
 Propriétaire — CARBONE. Tous droits réservés.

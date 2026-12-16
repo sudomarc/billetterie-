@@ -1,0 +1,13 @@
+{
+  "extends": "@billetterie/config/typescript/expo.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@billetterie/shared/*": ["../../packages/shared/src/*"],
+      "@billetterie/ui/*": ["../../packages/ui/src/*"],
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "expo-env.d.ts", "app/**/*"],
+  "exclude": ["node_modules", "dist", "build", ".expo", ".turbo"]
+}

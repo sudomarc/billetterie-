@@ -2,9 +2,13 @@
 
 ## Statut
 
-- [x] Accepté
+- [x] Supersédé le 16 décembre 2026 par [ADR-002 — Deux applications mobiles natives](002-two-native-apps.md).
 
-## Contexte
+## Notice de supersession
+
+Cette ADR est conservée comme historique de la proposition initiale. Sa décision Next.js public + Expo admin n'est plus applicable. La décision en vigueur est ADR-002 : deux applications mobiles natives distinctes, `apps/client` et `apps/admin`, toutes deux sous Expo / React Native. Aucun site web public n'est prévu.
+
+## Contexte historique
 
 Le produit Billetterie CARBONE comporte deux surfaces distinctes :
 1. **Espace client public** — Web, accessible par lien public, découverte événements + achat billets.
