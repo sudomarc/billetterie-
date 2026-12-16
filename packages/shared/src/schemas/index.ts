@@ -103,7 +103,7 @@ export const createOrderSchema = z.object({
     quantity: z.number().int().positive().max(20),
   })).min(1).max(20),
   idempotency_key: idempotencyKeySchema,
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 /** Confirmation paiement (webhook) */
@@ -114,7 +114,7 @@ export const paymentWebhookSchema = z.object({
   amount: amountCentsSchema,
   currency: currencySchema,
   status: paymentStatusSchema,
-  raw_payload: z.record(z.unknown()).optional(),
+  raw_payload: z.record(z.string(), z.unknown()).optional(),
 });
 
 /** Scan billet */
@@ -226,7 +226,7 @@ export const orderOutputSchema = z.object({
   total_amount: amountCentsSchema,
   currency: currencySchema,
   idempotency_key: z.string(),
-  metadata: z.record(z.unknown()).nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).nullable().optional(),
   confirmed_at: isoTimestampSchema.nullable().optional(),
   cancelled_at: isoTimestampSchema.nullable().optional(),
   created_at: isoTimestampSchema,
@@ -254,7 +254,7 @@ export const paymentOutputSchema = z.object({
   amount: amountCentsSchema,
   currency: currencySchema,
   status: paymentStatusSchema,
-  raw_webhook_payload: z.record(z.unknown()).nullable().optional(),
+  raw_webhook_payload: z.record(z.string(), z.unknown()).nullable().optional(),
   processed_at: isoTimestampSchema.nullable().optional(),
   created_at: isoTimestampSchema,
   updated_at: isoTimestampSchema,
@@ -330,7 +330,7 @@ export const ledgerEntryOutputSchema = z.object({
   amount: z.number().int(),
   currency: currencySchema,
   description: z.string(),
-  metadata: z.record(z.unknown()).nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).nullable().optional(),
   created_at: isoTimestampSchema,
 });
 
@@ -344,7 +344,7 @@ export const notificationOutputSchema = z.object({
   content: z.string(),
   status: z.enum(['pending', 'sent', 'failed', 'delivered']),
   sent_at: isoTimestampSchema.nullable().optional(),
-  metadata: z.record(z.unknown()).nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).nullable().optional(),
   created_at: isoTimestampSchema,
 });
 
