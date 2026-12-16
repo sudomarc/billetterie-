@@ -14,3 +14,6 @@ export * from './utils';
 
 // Constantes
 export * from './constants';
+
+// Domaine métier
+export * from './domain/events';
