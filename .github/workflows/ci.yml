@@ -87,15 +87,19 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/billetterie_test
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Database placeholder
+      - name: Apply migrations
         run: |
-          echo "Ephemeral PostgreSQL is available on localhost:5432"
-          if ls supabase/migrations/*.sql >/dev/null 2>&1; then
-            echo "Migrations detected; apply them in issue #5"
-          else
-            echo "No SQL migrations yet; backend checks will be added in issue #5"
-          fi
+          for f in supabase/migrations/*.sql; do
+            echo "Applying $f"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
+          done
+
+      - name: Verify schema
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT count(*) AS tables FROM information_schema.tables WHERE table_schema = 'public';"
