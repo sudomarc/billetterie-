@@ -61,6 +61,9 @@ importers:
       expo:
         specifier: ~51.0.0
         version: 51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0)
+      expo-barcode-scanner:
+        specifier: ~13.0.1
+        version: 13.0.1(expo@51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0))
       expo-constants:
         specifier: ~16.0.1
         version: 16.0.2(expo@51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0))
@@ -149,6 +152,9 @@ importers:
       expo-status-bar:
         specifier: ~1.12.1
         version: 1.12.1
+      qrcode:
+        specifier: ^1.5.4
+        version: 1.5.4
       react:
         specifier: 18.2.0
         version: 18.2.0
@@ -180,6 +186,9 @@ importers:
       '@types/jest':
         specifier: ^29.5.12
         version: 29.5.14
+      '@types/qrcode':
+        specifier: ^1.5.5
+        version: 1.5.6
       '@types/react':
         specifier: ^18.2.64
         version: 18.3.33
@@ -2361,6 +2370,9 @@ packages:
   '@types/prop-types@15.7.15':
     resolution: {integrity: sha512-F6bEyamV9jKGAFBEmlQnesRPGOQqS2+Uwi0Em15xenOxHaf2hv6L8YCVn3rPdPJOiJfPiCnLIRyvwVaqMY3MIw==}
 
+  '@types/qrcode@1.5.6':
+    resolution: {integrity: sha512-te7NQcV2BOvdj2b1hCAHzAoMNuj65kNBMz0KBaxM6c3VGBOhU0dURQKOtH8CFNI/dsKkwlv32p26qYQTWoB5bw==}
+
   '@types/react-native@0.73.0':
     resolution: {integrity: sha512-6ZRPQrYM72qYKGWidEttRe6M5DZBEV5F+MHMHqd4TTYx0tfkcdrUFGdef6CCxY0jXU7wldvd/zA/b0A/kTeJmA==}
     deprecated: This is a stub types definition. react-native provides its own type definitions, so you do not need this installed.
@@ -3373,6 +3385,9 @@ packages:
     resolution: {integrity: sha512-EjePK1srD3P08o2j4f0ExnylqRs5B9tJjcp9t1krH2qRi8CCdsYfwe9JgSLurFBWwq4uOlipzfk5fHNvwFKr8Q==}
     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
 
+  dijkstrajs@1.0.3:
+    resolution: {integrity: sha512-qiSlmBq9+BCdCA/L46dw8Uy93mloxsPSbwnm5yrKn2vMPiy8KyAskTF6zuV/j5BMsmOGZDPs7KjU+mjb670kfA==}
+
   dir-glob@3.0.1:
     resolution: {integrity: sha512-WkrWp9GR4KXfKGYzOLmTuGVi1UWFfws377n9cc55/tb6DuqyF6pcQ5AbiHEshaDpY9v6oaSr2XCDidGmMwdzIA==}
     engines: {node: '>=8'}
@@ -3703,6 +3718,11 @@ packages:
     peerDependencies:
       expo: '*'
 
+  expo-barcode-scanner@13.0.1:
+    resolution: {integrity: sha512-xBGLT1An2gpAMIQRTLU3oHydKohX8r8F9/ait1Fk9Vgd0GraFZbP4IiT7nHMlaw4H6E7Muucf7vXpGV6u7d4HQ==}
+    peerDependencies:
+      expo: '*'
+
   expo-constants@16.0.2:
     resolution: {integrity: sha512-9tNY3OVO0jfiMzl7ngb6IOyR5VFzNoN5OOazUWoeGfmMqVB5kltTemRvKraK9JRbBKIw+SOYLEmF0sEqgFZ6OQ==}
     peerDependencies:
@@ -3715,6 +3735,11 @@ packages:
 
   expo-font@12.0.10:
     resolution: {integrity: sha512-Q1i2NuYri3jy32zdnBaHHCya1wH1yMAsI+3CCmj9zlQzlhsS9Bdwcj2W3c5eU5FvH2hsNQy4O+O1NnM6o/pDaQ==}
+    peerDependencies:
+      expo: '*'
+
+  expo-image-loader@4.7.0:
+    resolution: {integrity: sha512-cx+MxxsAMGl9AiWnQUzrkJMJH4eNOGlu7XkLGnAXSJrRoIiciGaKqzeaD326IyCTV+Z1fXvIliSgNW+DscvD8g==}
     peerDependencies:
       expo: '*'
 
@@ -5401,6 +5426,10 @@ packages:
     resolution: {integrity: sha512-NCrCHhWmnQklfH4MtJMRjZ2a8c80qXeMlQMv2uVp9ISJMTt562SbGd6n2oq0PaPgKm7Z6pL9E2UlLIhC+SHL3w==}
     engines: {node: '>=4.0.0'}
 
+  pngjs@5.0.0:
+    resolution: {integrity: sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw==}
+    engines: {node: '>=10.13.0'}
+
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
     engines: {node: '>= 0.4'}
@@ -5478,6 +5507,11 @@ packages:
 
   qrcode-terminal@0.11.0:
     resolution: {integrity: sha512-Uu7ii+FQy4Qf82G4xu7ShHhjhGahEpCWc3x8UavY3CTcWV+ufmmCtwkr7ZKsX42jdL0kr1B5FKUeqJvAn51jzQ==}
+    hasBin: true
+
+  qrcode@1.5.4:
+    resolution: {integrity: sha512-1ca71Zgiu6ORjHqFBDpnSMTR2ReToX4l1Au1VFLyVeBTFavzQnv5JxMFr3ukHVKpSrSA2MCk0lNJSykjUfz7Zg==}
+    engines: {node: '>=10.13.0'}
     hasBin: true
 
   quansync@0.2.11:
@@ -9569,6 +9603,10 @@ snapshots:
 
   '@types/prop-types@15.7.15': {}
 
+  '@types/qrcode@1.5.6':
+    dependencies:
+      '@types/node': 20.19.43
+
   '@types/react-native@0.73.0(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0)':
     dependencies:
       react-native: 0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0)
@@ -10637,6 +10675,8 @@ snapshots:
 
   diff-sequences@29.6.3: {}
 
+  dijkstrajs@1.0.3: {}
+
   dir-glob@3.0.1:
     dependencies:
       path-type: 4.0.0
@@ -11148,6 +11188,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  expo-barcode-scanner@13.0.1(expo@51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0)):
+    dependencies:
+      expo: 51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0)
+      expo-image-loader: 4.7.0(expo@51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0))
+
   expo-constants@16.0.2(expo@51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0)):
     dependencies:
       '@expo/config': 9.0.4
@@ -11164,6 +11209,10 @@ snapshots:
     dependencies:
       expo: 51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0)
       fontfaceobserver: 2.3.0
+
+  expo-image-loader@4.7.0(expo@51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0)):
+    dependencies:
+      expo: 51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0)
 
   expo-keep-awake@13.0.2(expo@51.0.39(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(react-native@0.74.1(@babel/core@7.29.20)(@babel/preset-env@7.29.20(@babel/core@7.29.20))(@types/react@18.3.33)(react@18.2.0))(react@18.2.0)):
     dependencies:
@@ -13264,6 +13313,8 @@ snapshots:
 
   pngjs@3.4.0: {}
 
+  pngjs@5.0.0: {}
+
   possible-typed-array-names@1.1.0: {}
 
   postcss@8.5.35:
@@ -13339,6 +13390,12 @@ snapshots:
   pure-rand@6.1.0: {}
 
   qrcode-terminal@0.11.0: {}
+
+  qrcode@1.5.4:
+    dependencies:
+      dijkstrajs: 1.0.3
+      pngjs: 5.0.0
+      yargs: 15.4.1
 
   quansync@0.2.11: {}
 

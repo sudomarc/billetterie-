@@ -113,6 +113,11 @@ export default function EventDetailScreen() {
           </View>
         );
       })}
+      {isAvailable && (
+        <Pressable style={styles.button} onPress={() => { void router.push(`/events/${event.id}/checkout`); }} accessibilityRole="button">
+          <Text style={styles.buttonText}>Acheter des billets</Text>
+        </Pressable>
+      )}
       {!isAvailable && (
         <Text style={styles.warning}>Cet événement n&apos;est pas disponible à la vente.</Text>
       )}
