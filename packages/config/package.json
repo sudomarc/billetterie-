@@ -1,0 +1,32 @@
+{
+  "name": "@billetterie/config",
+  "version": "0.0.0",
+  "private": true,
+  "main": "index.js",
+  "files": [
+    "eslint",
+    "typescript",
+    "prettier"
+  ],
+  "scripts": {
+    "lint": "echo \"No lint sources in config package\"",
+    "typecheck": "echo \"No TypeScript sources in config package\"",
+    "test": "echo \"No tests in config package\""
+  },
+  "dependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.1.0",
+    "@typescript-eslint/parser": "^7.1.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-jsx-a11y": "^6.8.0",
+    "eslint-plugin-react": "^7.34.1",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-turbo": "^2.1.3",
+    "prettier": "^3.2.5",
+    "typescript": "^5.4.5"
+  },
+  "devDependencies": {
+    "eslint-import-resolver-typescript": "^4.4.6"
+  }
+}
