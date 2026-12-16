@@ -39,6 +39,7 @@
   "packageManager": "pnpm@9.6.0",
   "pnpm": {
     "overrides": {
+      "image-size": "^2.4.0",
       "tar": "^8.0.0",
       "@xmldom/xmldom": "^0.9.12",
       "turbo-stream": "^3.2.1",
@@ -48,6 +49,9 @@
       "zod-validation-error": "^4.0.2",
       "tinypool": "^2.1.2",
       "vite": "^6.4.4"
+    },
+    "patchedDependencies": {
+      "metro@0.80.12": "patches/metro@0.80.12.patch"
     }
   }
 }
