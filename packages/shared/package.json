@@ -18,7 +18,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "zod": "^3.22.4",
+    "zod": "^4.6.6",
     "decimal.js": "^10.4.3"
   },
   "eslintConfig": {
@@ -30,6 +30,6 @@
     "@billetterie/config": "workspace:*",
     "@types/node": "^20.11.25",
     "typescript": "^5.4.5",
-    "vitest": "^1.4.0"
+    "vitest": "^3.2.6"
   }
 }
