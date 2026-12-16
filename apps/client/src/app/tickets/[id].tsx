@@ -1,4 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
+// eslint-disable-next-line import/no-unresolved
 import { toDataURL } from 'qrcode';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -21,7 +22,8 @@ export default function TicketsScreen() {
         .eq('order_id', id);
       if (!mounted) return;
       if (fetchError) {
-        setError(fetchError.message);
+        const message = (fetchError as { message?: string }).message ?? 'Erreur';
+        setError(message);
         setLoading(false);
         return;
       }

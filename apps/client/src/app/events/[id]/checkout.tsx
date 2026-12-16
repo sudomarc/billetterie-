@@ -78,7 +78,7 @@ export default function CheckoutScreen() {
         p_currency: 'XOF',
       });
       const orderId = orderResult.data as unknown as string | null;
-      const orderError = orderResult.error;
+      const orderError = orderResult.error as { message?: string } | null;
       if (orderError !== null || !orderId) {
         setError(orderError?.message ?? 'Commande impossible.');
         return;
@@ -87,9 +87,9 @@ export default function CheckoutScreen() {
         p_order_id: orderId,
         p_provider: 'orange_money',
       });
-      const paymentError = paymentResult.error;
+      const paymentError = paymentResult.error as { message?: string } | null;
       if (paymentError) {
-        setError(paymentError.message);
+        setError(paymentError?.message ?? 'Paiement impossible.');
         return;
       }
       router.replace(`/tickets/${orderId}`);
