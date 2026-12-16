@@ -17,3 +17,4 @@ export * from './constants';
 
 // Domaine métier
 export * from './domain/events';
+export * from './domain/tickets';
