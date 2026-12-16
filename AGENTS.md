@@ -1,82 +1,82 @@
 # Règles de travail pour les agents et développeurs
 
-Ce document définit les règles obligatoires pour tout travail sur le dépôt `billetterie-`.
+Ce document définit les règles obligatoires de tout travail dans le dépôt Billetterie CARBONE.
 
 ## 1. Principes généraux
 
-- **Autonomie GitHub** : Tout travail passe par des branches, des Pull Requests et des contrôles CI. Aucun push direct sur `main`.
-- **Une issue = une PR cohérente** : Ne pas mélanger plusieurs fonctionnalités dans une même PR.
-- **Preuve avant affirmation** : Ne jamais déclarer un test passé, un build réussi ou une fusion sans en montrer la trace.
-- **Sécurité d'abord** : Aucun secret en clair, aucune modification de production pendant le développement.
+- **Autonomie GitHub** : travailler sur une branche dédiée et passer par une Pull Request ; aucun push direct sur `main`.
+- **Une PR = un lot cohérent** : ne pas mélanger des fonctionnalités sans lien.
+- **Preuve avant affirmation** : ne jamais déclarer un test, build, déploiement ou merge réussi sans résultat vérifiable.
+- **Sécurité d'abord** : aucun secret en clair et aucune écriture dans les ressources de production pendant le développement ou les tests.
+- **Source de vérité** : les décisions produit validées dans le cahier des charges priment sur les issues, README, ADR et code historiques. Corriger ces artefacts s'ils contredisent le produit.
 
-## 2. Workflow obligatoire par issue
+## 2. Architecture produit obligatoire
 
-Pour chaque issue traitée :
+Le produit comporte exactement deux applications mobiles natives :
 
-1. **Lire** intégralement l'issue et ses critères d'acceptation.
-2. **Vérifier** les dépendances (issues bloquantes).
-3. **Examiner** le code existant et rechercher la cause racine des problèmes éventuels.
-4. **Créer une branche** dédiée depuis `main` à jour : `issue/<numero>-<slug>`.
-5. **Implémenter** le changement minimal, correct et maintenable.
-6. **Ajouter les tests** pertinents (unitaires, intégration, E2E).
-7. **Exécuter les contrôles réels** : lint, types, tests, build, sécurité.
-8. **Examiner le diff complet** et vérifier l'absence de changements non voulus.
-9. **Créer une Pull Request** détaillée, liée à l'issue (`Fixes #<numero>`).
-10. **Attendre les contrôles requis**, corriger les échecs, reviewer les modifications.
-11. **Fusionner** après vérification et contrôles réussis (squash merge).
-12. **Vérifier** que la PR est fusionnée et l'issue fermée.
-13. **Passer** au travail suivant disponible.
+1. `apps/client` — application client publique pour découvrir les événements, acheter et retrouver les billets.
+2. `apps/admin` — application d'administration privée pour le propriétaire, les associés et les contrôleurs.
 
-## 3. Conventions de nommage
+Les deux applications utilisent Expo / React Native et TypeScript. Les cibles finales sont Android et iOS ; la démonstration initiale cible Android.
 
-| Élément | Convention |
-|---------|------------|
-| Branche issue | `issue/<numero>-<kebab-case>` |
-| Branche fix | `fix/<numero>-<kebab-case>` |
-| Branche feat | `feat/<numero>-<kebab-case>` |
-| Commit | `<type>(<scope>): <message>` — types : `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci` |
-| PR | Titre : `<type>: <description>` — Corps : description, tests, lien issue |
+**Aucun site web n'est prévu.** Ne pas créer de troisième frontend, site vitrine, catalogue web, page événement HTML, application Next.js ou fallback web sans décision explicite du propriétaire du produit. Les liens d'événements ouvrent l'écran correspondant dans l'application client par lien profond.
 
-## 4. Règles de code
+Les deux applications partagent le backend et les packages métier, mais leurs droits restent séparés et appliqués côté backend.
 
-- **TypeScript strict** : `strict: true`, pas de `any` sans justification.
-- **ESLint + Prettier** : Configuration partagée, pas de warning toléré en CI.
-- **Tests** : Couverture minimale 80% sur la logique métier critique.
-- **Architecture modulaire** : Séparation claire domaine / infrastructure / présentation.
-- **Validation côté serveur** : Jamais de confiance au frontend pour la sécurité.
-- **Idempotence** : Toute opération financière doit être idempotente.
-- **Journalisation** : Actions sensibles (paiements, permissions, stocks) tracées.
+## 3. Workflow obligatoire
 
-## 5. Gestion des secrets et environnements
+1. Lire intégralement `AGENTS.md`, `CONTRIBUTING.md`, les ADR pertinentes et l'issue.
+2. Vérifier les décisions produit et les dépendances.
+3. Examiner le code existant et identifier la cause racine.
+4. Créer une branche dédiée depuis `main` à jour.
+5. Implémenter le changement minimal correct et ajouter les tests pertinents.
+6. Exécuter les contrôles disponibles : lint, types, tests, export natif et sécurité.
+7. Examiner le diff complet et les fichiers générés.
+8. Créer une PR détaillée liée à l'issue.
+9. Attendre les contrôles requis, corriger les échecs et effectuer une auto-revue.
+10. Fusionner en squash après vérification et contrôles réussis ; vérifier ensuite l'état de la PR et de l'issue.
 
-- **Jamais** de secrets dans le code, les commits, les variables d'environnement commitées.
-- **Fichiers `.env*.local`** ignorés par git (voir `.gitignore`).
-- **Secrets partagés** : Uniquement via gestionnaire de secrets (GitHub Environments, Vercel, Supabase Vault).
-- **Règle absolue** : Aucune base de données, utilisateur, paiement ou configuration de production modifiée pendant le développement/tests.
-- **Paiements réels** : Activés uniquement avec intégration officielle vérifiée, accès marchand et autorisation contractuelle.
+## 4. Conventions
+
+- Branche : `fix/<numero>-<slug>`, `feat/<numero>-<slug>` ou `chore/<numero>-<slug>`.
+- Commit : Conventional Commits (`feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`).
+- PR : titre préfixé et corps expliquant changements, tests, limites et issue liée.
+- TypeScript strict ; pas de `any` sans justification.
+
+## 5. Code et sécurité
+
+- Séparer domaine, infrastructure et présentation.
+- Valider toutes les entrées et autorisations côté serveur.
+- Utiliser RLS pour les tables accessibles via Supabase.
+- Toute opération financière doit être idempotente et auditée.
+- Les commandes, paiements, réservations de stock et validations QR doivent être cohérents sous concurrence.
+- Les secrets Mobile Money, clés privées et secrets de webhook restent côté serveur.
+- Les applications mobiles n'embarquent que les clés publiques prévues pour le client Supabase.
 
 ## 6. Environnements
 
-| Environnement | Usage | Base de données | Paiements |
-|---------------|-------|-----------------|-----------|
-| `local` | Développement | Locale (Docker/Supabase CLI) | Mock / Sandbox |
-| `test` / `ci` | Tests automatisés | Éphémère (GitHub Actions) | Mock |
-| `staging` | Validation pré-prod | Staging (Supabase) | Sandbox |
-| `production` | Prod | Production (Supabase) | Réel (après validation) |
+| Environnement | Usage | Données | Paiements |
+| --- | --- | --- | --- |
+| local | Développement | Supabase local / données synthétiques | Mock / sandbox |
+| CI | Vérifications | Base éphémère | Mock |
+| staging | Recette | Projet staging | Sandbox |
+| production | Exploitation | Projet production | Réel après autorisations |
 
-## 7. Accessibilité et qualité produit
+Aucune migration, modification de configuration, action Auth/Storage ou écriture SQL de production depuis les travaux de développement.
 
-- **WCAG 2.1 AA** minimum sur l'espace client public.
-- **Responsive** : Mobile-first, testé sur largeurs 375px, 768px, 1440px.
-- **États UI** : Chargement, erreur, succès, vide — tous implémentés.
-- **Aucun bouton décoratif** : Toute action a un handler fonctionnel.
-- **Aucune fausse confirmation** : Paiement = confirmation serveur vérifiée.
+## 7. Qualité des applications
 
-## 8. Documentation continue
+- Tester les parcours natifs sur Android et iOS selon la disponibilité des environnements ; signaler clairement les plateformes non testées.
+- Accessibilité : libellés accessibles, ordre de focus cohérent, contrastes suffisants, zones tactiles adaptées et lecteurs d'écran.
+- Couvrir les états de chargement, erreur, succès et vide.
+- Aucun bouton décoratif ou fausse confirmation.
+- Un paiement n'est confirmé qu'après preuve serveur fiable.
 
-- **ADR** : Toute décision architecturale majeure documentée dans `docs/adr/`.
-- **README** : Mis à jour à chaque changement d'architecture ou de commande principale.
-- **CHANGELOG** : Généré automatiquement depuis les commits conventionnels (voir CI).
+## 8. Documentation
+
+- Mettre à jour README et ADR lorsqu'une décision d'architecture change.
+- Maintenir l'issue et le cahier des charges cohérents avec la décision produit.
+- Ne pas conserver une description contradictoire comme décision active ; marquer explicitement les ADR supersédées.
 
 ## 9. Références
 

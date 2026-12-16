@@ -1,201 +1,103 @@
 # Guide de contribution
 
-Merci de contribuer au projet **Billetterie CARBONE**. Ce document décrit les règles à suivre pour toute contribution.
+Ce guide s'applique aux deux applications natives de Billetterie CARBONE et au backend partagé.
 
-## 1. Processus de contribution
+## 1. Architecture à respecter
 
-### 1.1 Avant de commencer
+- `apps/client` : application client publique.
+- `apps/admin` : application d'administration privée.
+- Les deux apps utilisent Expo / React Native et ciblent Android et iOS.
+- La démonstration initiale cible Android.
+- **Aucun site web, frontend Next.js, catalogue web ou page événement HTML n'est prévu.** Les liens d'événements ouvrent les fiches natives dans l'application client.
+- Les apps partagent le backend Supabase et les packages métier, mais pas leurs permissions.
 
-1. Vérifiez qu'une **issue** existe pour le travail prévu.
-2. Lisez l'issue et ses critères d'acceptation.
-3. Assurez-vous qu'aucune PR n'est déjà en cours sur le même sujet.
-4. Discutez dans l'issue si le périmètre n'est pas clair.
+## 2. Processus de contribution
 
-### 1.2 Création de la branche
+1. Vérifier qu'une issue couvre le travail.
+2. Lire les critères d'acceptation et les décisions Notion/ADR pertinentes.
+3. Vérifier qu'aucune PR ouverte ne traite déjà le même sujet.
+4. Créer une branche dédiée depuis `main` à jour.
+5. Faire des commits atomiques avec Conventional Commits.
+6. Ajouter ou mettre à jour les tests.
+7. Créer une PR liée à l'issue ; ne jamais pousser directement sur `main`.
+
+Exemple :
 
 ```bash
-# Depuis main à jour
 git checkout main
 git pull origin main
-
-# Branche nommée selon la convention
-git checkout -b issue/<numero>-<description-courte>
-# Exemples :
-# issue/1-gouvernance-documentation
-# feat/3-monorepo-initialisation
-# fix/8-stock-reservation-concurrency
+git checkout -b issue/<numero>-<description>
 ```
 
-### 1.3 Développement
+## 3. Stack et structure
 
-- **Commits atomiques** : Un commit = une logique complète.
-- **Messages conventionnels** : Suivez la convention [Conventional Commits](https://www.conventionalcommits.org/).
-- **Tests locaux** : Exécutez `lint`, `typecheck`, `test`, `build` avant de pousser.
-- **Pas de code mort** : Supprimez le code inutilisé, n'en commentez pas.
+- Expo / React Native pour les apps client et admin.
+- TypeScript strict.
+- Supabase / PostgreSQL pour les données et le backend.
+- pnpm workspaces + Turborepo.
+- Packages métier partagés dans `packages/shared`.
 
-### 1.4 Pull Request
+Privilégier les primitives natives React Native (`View`, `Text`, `Pressable`, `TextInput`, etc.). Ne pas introduire de dépendance à Next.js, au DOM ou à une plateforme web.
 
-1. Poussez votre branche : `git push -u origin <branche>`
-2. Créez la PR via GitHub CLI ou l'interface web :
-   ```bash
-   gh pr create --title "type(scope): description" --body "$(cat <<'EOF'
-   ## Description
-   <Ce que fait cette PR>
+## 4. Commandes de vérification
 
-   ## Issue liée
-   Fixes #<numero>
+Depuis la racine :
 
-   ## Tests effectués
-   - [ ] Lint
-   - [ ] Typecheck
-   - [ ] Tests unitaires
-   - [ ] Tests d'intégration
-   - [ ] Build
-
-   ## Captures d'écran / Preuves
-   <Si applicable>
-   EOF
-   )"
-   ```
-3. La PR doit :
-   - Avoir un titre clair et préfixé (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `ci:`).
-   - Referencer l'issue : `Fixes #<numero>` ou `Relates to #<numero>`.
-   - Inclure la description des changements, tests et preuves.
-   - Passer tous les contrôles CI obligatoires.
-
-### 1.5 Revue de code
-
-- **Auto-revue** : Relisez votre propre diff avant de demander une revue.
-- **Taille** : PR < 400 lignes modifiées (hors tests/générés). Au-delà, découpez.
-- **Commentaires** : Répondez à tous les commentaires, résolvez les conversations.
-- **Approbation** : Au moins une approbation requise avant merge.
-
-### 1.6 Fusion
-
-- **Squash merge** : Historique propre sur `main`.
-- **Suppression branche** : Automatique après merge.
-- **Fermeture issue** : Automatique via `Fixes #<numero>`.
-
-## 2. Contrôles obligatoires (CI)
-
-Toute PR doit passer :
-
-| Contrôle | Outil | Seuil |
-|----------|-------|-------|
-| Lint | ESLint | 0 erreur, 0 warning |
-| Types | TypeScript `tsc --noEmit` | 0 erreur |
-| Tests unitaires | Vitest / Jest | Couverture ≥ 80% métier |
-| Tests d'intégration | Vitest / Playwright | Critiques passent |
-| Build | Next.js / Expo / Turbo | Succès |
-| Sécurité | npm audit / Snyk / CodeQL | 0 critique / haute |
-
-## 3. Standards de code
-
-### 3.1 TypeScript
-
-- `strict: true` dans `tsconfig.json`.
-- Pas de `any` — utiliser `unknown` + type guards, ou typer précisément.
-- Interfaces pour les objets, `type` pour les unions/primitives.
-- Génériques pour les fonctions réutilisables.
-
-### 3.2 React / Next.js / Expo
-
-- Composants fonctionnels + hooks.
-- Server Components par défaut (Next.js), Client Components seulement si nécessaire (`'use client'`).
-- Props typées avec interface dédiée.
-- Pas de logique métier dans les composants — extraire dans hooks/services.
-
-### 3.3 Base de données (Supabase / PostgreSQL)
-
-- Migrations versionnées dans `supabase/migrations/`.
-- RLS activé sur **toutes** les tables exposées.
-- Politiques testées dans les tests d'intégration.
-- Index sur les clés étrangères et colonnes de requête fréquentes.
-- `uuid` comme PK (via `gen_random_uuid()`).
-
-### 3.4 API / Server Actions
-
-- Validation d'entrée avec Zod (schémas partagés web/mobile).
-- Gestion d'erreurs unifiée : `Result<T, E>` ou exceptions typées.
-- Idempotence : clé d'idempotence requise pour toute mutation financière.
-- Logs structurés (JSON) pour audit.
-
-## 4. Tests
-
-### 4.1 Pyramide
-
-```
-        E2E (Playwright)           ← Parcours critiques complets
-       /          \
-   Intégration (Vitest)           ← API, DB, services, auth
-      /              \
-  Unitaires (Vitest)              ← Logique pure, utils, calculs
+```bash
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm check
 ```
 
-### 4.2 Règles
+`pnpm build` exporte les bundles natifs Android et iOS. Il ne doit pas produire de bundle web.
 
-- **Données de test** : Factories / fixtures, pas de seeds durcis.
-- **Isolation** : Chaque test nettoie son état (DB, mocks, timers).
-- **Noms** : `describe('Unit / Feature', () => { it('should <comportement> when <condition>', () => { ... }) })`
-- **Assertions** : Une assertion logique par `it` (plusieurs `expect` OK si même concept).
+Pour démarrer les apps :
 
-### 4.3 Couverture
+```bash
+pnpm --filter @billetterie/client start
+pnpm --filter @billetterie/admin start
+```
 
-- **Métier critique** (paiements, stocks, permissions, QR) : 100%.
-- **Services / Utils** : ≥ 80%.
-- **Composants UI** : Tests d'interaction utilisateur, pas de snapshot seul.
+## 5. Standards de code
 
-## 5. Sécurité
+- TypeScript strict et types explicites.
+- Composants React Native fonctionnels et hooks.
+- Logique métier hors des composants UI.
+- Validation d'entrée et autorisation côté serveur.
+- Erreurs typées et états UI explicites.
+- Pas de secrets, de code mort ou de logs sensibles committés.
 
-- **Secrets** : Jamais en dur. Variables d'environnement uniquement.
-- **Dépendances** : `npm audit` en CI, mise à jour hebdomadaire via Dependabot.
-- **RLS** : Politique par rôle (owner, associate, controller) sur chaque table.
-- **Validation** : Côté serveur **toujours**, Zod sur toutes les entrées.
-- **CSP** : En-têtes configurés en production.
-- **Rate limiting** : Sur auth, paiements, scan QR.
+## 6. Données et sécurité
 
-## 6. Accessibilité (espace client public)
+- Migrations SQL versionnées dans `supabase/migrations/`.
+- RLS activé et testé sur toutes les tables exposées.
+- Données synthétiques pour les tests.
+- Aucune écriture dans la base, les utilisateurs, les paiements ou la configuration de production.
+- Les webhooks Mobile Money sont authentifiés, idempotents et réconciliables.
+- Les opérations de stock, paiement et scan QR sont protégées contre les doublons et la concurrence.
 
-- Contraste ≥ 4.5:1 (texte), 3:1 (UI).
-- Focus visible et ordre logique.
-- `alt` sur images, labels sur inputs.
-- ARIA seulement si HTML natif insuffisant.
-- Testé avec clavier seul + lecteur d'écran (NVDA/VoiceOver).
+## 7. Accessibilité mobile
 
-## 7. Internationalisation (futur)
+- Libellés accessibles et ordre de focus cohérent.
+- Contrastes suffisants et zones tactiles adaptées.
+- Tester TalkBack sur Android et VoiceOver sur iOS.
+- Vérifier les tailles de texte système et les erreurs de saisie.
+- Les états chargement, erreur, succès et vide sont conçus et testés.
 
-- Clés i18n dans `messages/<locale>.json`.
-- Pas de chaînes en dur dans le code.
-- `next-intl` ou équivalent quand activé.
+## 8. Pull Request et fusion
 
-## 8. Documentation
+La PR doit inclure :
+- Le périmètre et la justification.
+- L'issue liée (`Fixes #<numero>`).
+- Les contrôles réellement exécutés et leurs résultats.
+- Les captures ou preuves pertinentes.
+- Les limites restantes et les plateformes non testées.
 
-- **ADR** : Pour toute décision架构有影响力 (stack, patterns, sécurité). Template : `docs/adr/template.md`.
-- **README** : Commandes principales, architecture, déploiement.
-- **Commentaires code** : Uniquement pour *pourquoi*, pas *quoi*.
-- **JSDoc** : Sur fonctions exportées publiques (services, utils, API).
+Avant fusion : relire le diff, obtenir les validations requises, vérifier les contrôles CI, corriger tous les échecs, puis effectuer un squash merge. Vérifier que GitHub confirme le merge.
 
-## 9. Checklist PR (à cocher dans la description)
+## 9. Documentation
 
-- [ ] Issue liée (`Fixes #<numero>`)
-- [ ] Branche à jour avec `main` (rebase si nécessaire)
-- [ ] Commits conventionnels
-- [ ] Lint passe (`npm run lint`)
-- [ ] Types passent (`npm run typecheck`)
-- [ ] Tests passent (`npm run test`)
-- [ ] Build passe (`npm run build`)
-- [ ] Couverture respectée
-- [ ] Pas de secrets / console.log / code mort
-- [ ] Documentation mise à jour (README, ADR, commentaires)
-- [ ] Accessibilité vérifiée (si UI publique)
-- [ ] Sécurité : validation serveur, RLS, idempotence
-
-## 10. Communication
-
-- Discussions techniques : Dans l'issue ou la PR (pas en privé).
-- Décisions produit : Notion (cahier des charges) — ne pas modifier sans accord.
-- Urgences / blocages : Tag `@sudomarc` dans l'issue/PR.
-
----
-
-**Rappel** : Ce guide s'applique à tous — humains et agents. La qualité du produit dépend du respect de ces règles.
+Toute évolution d'architecture met à jour README et ADR. Les documents ne doivent pas contredire les décisions produit validées. La décision actuellement en vigueur est ADR-002.

@@ -1,0 +1,20 @@
+diff --git a/src/Assets.js b/src/Assets.js
+index ad4ce553116b242e82254f870e3edabec7c37037..37c9e28316df0a17ffdd1f5bd12d66f69af17bb3 100644
+--- a/src/Assets.js
++++ b/src/Assets.js
+@@ -4,7 +4,14 @@ const AssetPaths = require("./node-haste/lib/AssetPaths");
+ const crypto = require("crypto");
+ const denodeify = require("denodeify");
+ const fs = require("fs");
+-const getImageSize = require("image-size");
++const _imageSizeModule = require("image-size");
++const _imageSize = _imageSizeModule.default || _imageSizeModule.imageSize || _imageSizeModule;
++function getImageSize(input) {
++  if (typeof input === "string") {
++    return _imageSize(require("fs").readFileSync(input));
++  }
++  return _imageSize(input);
++}
+ const path = require("path");
+ const readDir = denodeify(fs.readdir);
+ const readFile = denodeify(fs.readFile);

@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "dist/**", "build/**"],
+      "outputs": ["dist/**", "build/**"],
       "cache": true
     },
     "dev": {
@@ -63,5 +63,5 @@
     }
   },
   "globalDependencies": [".env*"],
-  "globalEnv": ["DATABASE_URL", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"]
+  "globalEnv": ["DATABASE_URL", "EXPO_PUBLIC_SUPABASE_URL", "EXPO_PUBLIC_SUPABASE_ANON_KEY"]
 }

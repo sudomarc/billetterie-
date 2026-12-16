@@ -2,11 +2,7 @@
 node_modules/
 .pnpm-store/
 
-# Next.js
-.next/
-out/
-
-# Expo
+# Expo / native build output
 .expo/
 dist/
 build/
