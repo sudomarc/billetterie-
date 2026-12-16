@@ -1,9 +1,14 @@
 const path = require('path');
 
+const tsconfigProjects = [
+  path.resolve(__dirname, '../../../packages/shared/tsconfig.json'),
+  path.resolve(__dirname, '../../../apps/client/tsconfig.json'),
+  path.resolve(__dirname, '../../../apps/admin/tsconfig.json'),
+];
+
 module.exports = {
   root: true,
   env: {
-    browser: true,
     es2022: true,
     node: true,
   },
@@ -19,22 +24,14 @@ module.exports = {
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
-    project: [
-      path.resolve(__dirname, '../../../packages/shared/tsconfig.json'),
-      path.resolve(__dirname, '../../../apps/web/tsconfig.json'),
-      path.resolve(__dirname, '../../../apps/admin/tsconfig.json'),
-    ],
+    project: tsconfigProjects,
     tsconfigRootDir: path.resolve(__dirname, '../../..'),
   },
   plugins: ['@typescript-eslint', 'import', 'turbo'],
   settings: {
     'import/resolver': {
       typescript: {
-        project: [
-      path.resolve(__dirname, '../../../packages/shared/tsconfig.json'),
-      path.resolve(__dirname, '../../../apps/web/tsconfig.json'),
-      path.resolve(__dirname, '../../../apps/admin/tsconfig.json'),
-    ],
+        project: tsconfigProjects,
       },
     },
   },
@@ -69,5 +66,5 @@ module.exports = {
       },
     ],
   },
-  ignorePatterns: ['**/*.config.*', '**/dist/**', '**/.next/**', '**/node_modules/**'],
+  ignorePatterns: ['**/*.config.*', '**/dist/**', '**/node_modules/**'],
 };
