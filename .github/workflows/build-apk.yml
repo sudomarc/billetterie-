@@ -61,7 +61,7 @@ jobs:
 
       - name: Prebuild Android
         working-directory: apps/client
-        run: npx expo prebuild --platform android --clean
+        run: npx expo prebuild --platform android
 
       - name: Build APK
         working-directory: apps/client/android
@@ -105,7 +105,7 @@ jobs:
 
       - name: Prebuild Android
         working-directory: apps/admin
-        run: npx expo prebuild --platform android --clean
+        run: npx expo prebuild --platform android
 
       - name: Build APK
         working-directory: apps/admin/android
