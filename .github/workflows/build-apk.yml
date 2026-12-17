@@ -50,7 +50,6 @@ jobs:
 
       - name: Fix tar compatibility for expo prebuild
         run: |
-          npm install tar@6.2.1 --save-dev 2>/dev/null || true
           sed -i 's/_tar()\.default\.extract/_tar().extract/g' node_modules/@expo/cli/build/src/utils/npm.js
 
       - name: Prebuild Android
@@ -93,7 +92,6 @@ jobs:
 
       - name: Fix tar compatibility for expo prebuild
         run: |
-          npm install tar@6.2.1 --save-dev 2>/dev/null || true
           sed -i 's/_tar()\.default\.extract/_tar().extract/g' node_modules/@expo/cli/build/src/utils/npm.js
 
       - name: Prebuild Android
