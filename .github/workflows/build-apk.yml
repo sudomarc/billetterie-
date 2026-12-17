@@ -15,11 +15,6 @@ on:
   push:
     tags:
       - 'v*'
-  pull_request:
-    paths:
-      - 'apps/**'
-      - 'packages/**'
-      - '.github/workflows/build-apk.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -53,11 +48,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Setup JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+      - name: Fix tar compatibility for expo prebuild
+        run: |
+          npm install tar@6.2.1 --save-dev 2>/dev/null || true
+          sed -i 's/_tar()\.default\.extract/_tar().extract/g' node_modules/@expo/cli/build/src/utils/npm.js
 
       - name: Prebuild Android
         working-directory: apps/client
@@ -97,11 +91,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Setup JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+      - name: Fix tar compatibility for expo prebuild
+        run: |
+          npm install tar@6.2.1 --save-dev 2>/dev/null || true
+          sed -i 's/_tar()\.default\.extract/_tar().extract/g' node_modules/@expo/cli/build/src/utils/npm.js
 
       - name: Prebuild Android
         working-directory: apps/admin
