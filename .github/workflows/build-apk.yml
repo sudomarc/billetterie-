@@ -1,0 +1,117 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Which app to build'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - client
+          - admin
+          - both
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - '.github/workflows/build-apk.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-client:
+    name: Build client APK
+    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'client' || github.event.inputs.app == 'both' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Verify pnpm linker
+        run: test "$(pnpm config get node-linker)" = "hoisted"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prebuild Android
+        run: cd apps/client && npx expo prebuild --platform android --clean
+
+      - name: Build APK
+        run: cd apps/client/android && ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: billetterie-client-apk
+          path: apps/client/android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+  build-admin:
+    name: Build admin APK
+    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'admin' || github.event.inputs.app == 'both' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Verify pnpm linker
+        run: test "$(pnpm config get node-linker)" = "hoisted"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prebuild Android
+        run: cd apps/admin && npx expo prebuild --platform android --clean
+
+      - name: Build APK
+        run: cd apps/admin/android && ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: billetterie-admin-apk
+          path: apps/admin/android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
