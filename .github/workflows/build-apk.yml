@@ -20,10 +20,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  ANDROID_HOME: /usr/local/lib/android/sdk
-  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-
 jobs:
   build-client:
     name: Build client APK
@@ -48,24 +44,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Fix tar compatibility for expo prebuild
-        run: |
-          sed -i 's/_tar()\.default\.extract/_tar().extract/g' node_modules/@expo/cli/build/src/utils/npm.js
-
-      - name: Prebuild Android
-        working-directory: apps/client
-        run: npx expo prebuild --platform android
-
-      - name: Build APK
-        working-directory: apps/client/android
-        run: ./gradlew assembleRelease --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
         with:
-          name: billetterie-client-apk
-          path: apps/client/android/app/build/outputs/apk/release/*.apk
-          retention-days: 30
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build client APK
+        working-directory: apps/client
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+
+      - name: Check build status
+        working-directory: apps/client
+        run: eas build:list --platform android --limit 1 --json
 
   build-admin:
     name: Build admin APK
@@ -90,21 +81,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Fix tar compatibility for expo prebuild
-        run: |
-          sed -i 's/_tar()\.default\.extract/_tar().extract/g' node_modules/@expo/cli/build/src/utils/npm.js
-
-      - name: Prebuild Android
-        working-directory: apps/admin
-        run: npx expo prebuild --platform android
-
-      - name: Build APK
-        working-directory: apps/admin/android
-        run: ./gradlew assembleRelease --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
         with:
-          name: billetterie-admin-apk
-          path: apps/admin/android/app/build/outputs/apk/release/*.apk
-          retention-days: 30
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build admin APK
+        working-directory: apps/admin
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+
+      - name: Check build status
+        working-directory: apps/admin
+        run: eas build:list --platform android --limit 1 --json
