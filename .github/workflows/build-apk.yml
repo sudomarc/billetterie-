@@ -1,0 +1,96 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Which app to build'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - client
+          - admin
+          - both
+  push:
+    tags:
+      - 'v*'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-client:
+    name: Build client APK
+    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'client' || github.event.inputs.app == 'both' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Verify pnpm linker
+        run: test "$(pnpm config get node-linker)" = "hoisted"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build client APK
+        working-directory: apps/client
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+
+      - name: Check build status
+        working-directory: apps/client
+        run: eas build:list --platform android --limit 1 --json
+
+  build-admin:
+    name: Build admin APK
+    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'admin' || github.event.inputs.app == 'both' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Verify pnpm linker
+        run: test "$(pnpm config get node-linker)" = "hoisted"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build admin APK
+        working-directory: apps/admin
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+
+      - name: Check build status
+        working-directory: apps/admin
+        run: eas build:list --platform android --limit 1 --json
