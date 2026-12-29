@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { supabase } from '@/lib/providers';
+import { EVENT_STATUS_LABELS_FR, formatCents } from '@billetterie/shared';
 import type { Event, TicketCategory } from '@billetterie/shared';
 
 export default function EventDetailScreen() {
@@ -10,6 +11,7 @@ export default function EventDetailScreen() {
   const [event, setEvent] = useState<Event | null>(null);
   const [categories, setCategories] = useState<TicketCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -28,7 +30,12 @@ export default function EventDetailScreen() {
   }, [id]);
 
   const updateStatus = async (status: string) => {
-    await supabase.from('events').update({ status }).eq('id', id);
+    setError(null);
+    const result = await supabase.from('events').update({ status }).eq('id', id).select('id');
+    if (result.error !== null || (result.data?.length ?? 0) === 0) {
+      setError('Changement de statut refusé (droits insuffisants ou transition interdite).');
+      return;
+    }
     void load();
   };
 
@@ -51,19 +58,22 @@ export default function EventDetailScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>{event.name}</Text>
-      <Text style={styles.meta}>{event.status}</Text>
+      <Text style={styles.meta}>{EVENT_STATUS_LABELS_FR[event.status] ?? event.status}</Text>
+      {error && <Text style={styles.error}>{error}</Text>}
       <Text style={styles.description}>{event.description}</Text>
       <View style={styles.actions}>
         {event.status === 'draft' && <Pressable style={styles.button} onPress={() => void updateStatus('published')}><Text style={styles.buttonText}>Publier</Text></Pressable>}
         {event.status === 'published' && <Pressable style={styles.button} onPress={() => void updateStatus('sales_open')}><Text style={styles.buttonText}>Ouvrir ventes</Text></Pressable>}
         {event.status === 'sales_open' && <Pressable style={styles.button} onPress={() => void updateStatus('sales_closed')}><Text style={styles.buttonText}>Fermer ventes</Text></Pressable>}
-        <Pressable style={styles.dangerButton} onPress={() => void updateStatus('cancelled')}><Text style={styles.buttonText}>Annuler</Text></Pressable>
+        {!['completed', 'cancelled'].includes(event.status) && (
+          <Pressable style={styles.dangerButton} onPress={() => void updateStatus('cancelled')}><Text style={styles.buttonText}>Annuler l&apos;événement</Text></Pressable>
+        )}
       </View>
       <Text style={styles.section}>Catégories</Text>
       {categories.map((cat) => (
         <View key={cat.id} style={styles.card}>
           <Text style={styles.cardTitle}>{cat.name}</Text>
-          <Text style={styles.cardMeta}>{cat.price / 100} {cat.currency} — stock {cat.stock_total ?? '∞'}</Text>
+          <Text style={styles.cardMeta}>{formatCents(cat.price, cat.currency)} — vendus {cat.stock_sold} / stock {cat.stock_total ?? 'illimité'}</Text>
         </View>
       ))}
       <Pressable style={styles.button} onPress={() => router.back()}>
@@ -87,5 +97,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: 'white', borderRadius: 12, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: '#e2e8f0' },
   cardTitle: { fontSize: 16, fontWeight: '600', color: '#1e293b' },
   cardMeta: { fontSize: 13, color: '#64748b', marginTop: 4 },
+  error: { color: '#dc2626', marginTop: 8, fontWeight: '600' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

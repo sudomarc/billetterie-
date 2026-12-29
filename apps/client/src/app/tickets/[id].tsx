@@ -4,6 +4,7 @@ import { toDataURL } from 'qrcode';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { supabase } from '@/lib/providers';
+import { TICKET_STATUS_LABELS_FR } from '@billetterie/shared';
 import type { Ticket } from '@billetterie/shared';
 
 export default function TicketsScreen() {
@@ -73,7 +74,7 @@ export default function TicketsScreen() {
             <Image source={{ uri: qrUrls[ticket.id] }} style={styles.qr} />
           ) : null}
           <Text style={styles.code}>{ticket.unique_code}</Text>
-          <Text style={styles.meta}>Statut : {ticket.status}</Text>
+          <Text style={styles.meta}>Statut : {TICKET_STATUS_LABELS_FR[ticket.status] ?? ticket.status}</Text>
         </View>
       ))}
     </ScrollView>

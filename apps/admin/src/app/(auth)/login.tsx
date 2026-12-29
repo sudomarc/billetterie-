@@ -16,17 +16,17 @@ export default function LoginScreen() {
 
     try {
       const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       });
 
       if (authError) {
-        setError(authError.message);
+        setError('Connexion impossible. Vérifiez email et mot de passe.');
         return;
       }
 
       if (data.user) {
-        router.replace('/(dashboard)/');
+        router.replace('/');
       }
     } catch (err) {
       setError('Une erreur est survenue');

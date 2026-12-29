@@ -80,7 +80,12 @@ export default function EventDetailScreen() {
     );
   }
 
-  const isAvailable = ['published', 'sales_open', 'ongoing'].includes(event.status);
+  const now = Date.now();
+  const isAvailable =
+    ['published', 'sales_open'].includes(event.status) &&
+    new Date(event.end_at).getTime() > now &&
+    (!event.sales_start_at || new Date(event.sales_start_at).getTime() <= now) &&
+    (!event.sales_end_at || new Date(event.sales_end_at).getTime() >= now);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>

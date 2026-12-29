@@ -7,6 +7,7 @@ export default function DashboardScreen() {
   const router = useRouter();
   const [counts, setCounts] = useState({ events: 0, orders: 0, tickets: 0 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -17,6 +18,9 @@ export default function DashboardScreen() {
         supabase.from('tickets').select('id', { count: 'exact', head: true }),
       ]);
       if (mounted) {
+        if ([eventsRes.error, ordersRes.error, ticketsRes.error].some((e) => e !== null)) {
+          setError('Impossible de charger les compteurs. Connectez-vous avec un compte autorisé.');
+        }
         setCounts({
           events: eventsRes.count ?? 0,
           orders: ordersRes.count ?? 0,
@@ -41,6 +45,7 @@ export default function DashboardScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Tableau de bord</Text>
+      {error && <Text style={styles.error}>{error}</Text>}
       <View style={styles.grid}>
         <View style={styles.card}><Text style={styles.cardValue}>{counts.events}</Text><Text style={styles.cardLabel}>Événements</Text></View>
         <View style={styles.card}><Text style={styles.cardValue}>{counts.orders}</Text><Text style={styles.cardLabel}>Commandes</Text></View>
@@ -66,5 +71,6 @@ const styles = StyleSheet.create({
   cardLabel: { fontSize: 13, color: '#64748b', marginTop: 4 },
   button: { backgroundColor: '#1e40af', borderRadius: 8, paddingVertical: 14, alignItems: 'center', marginBottom: 8 },
   buttonText: { color: 'white', fontWeight: '600' },
+  error: { color: '#dc2626', marginBottom: 12, fontWeight: '600' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

@@ -2,6 +2,7 @@ import { BarCodeScanner } from 'expo-barcode-scanner';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { supabase } from '@/lib/providers';
+import { SCAN_STATUS_LABELS_FR } from '@billetterie/shared';
 
 interface ScanResult {
   status: string;
@@ -39,7 +40,7 @@ export default function ScannerScreen() {
       const rpcData = rpcResult.data as ScanResult | null;
       const rpcError = rpcResult.error as { message?: string } | null;
       if (rpcError) {
-        setError(rpcError?.message ?? 'Erreur');
+        setError('Scan refusé. Connectez-vous avec un compte contrôleur, propriétaire ou associé autorisé.');
         setResult(null);
       } else {
         setResult(rpcData);
@@ -83,7 +84,7 @@ export default function ScannerScreen() {
         {error && <Text style={styles.error}>{error}</Text>}
         {result && (
           <View style={styles.resultBox}>
-            <Text style={styles.resultStatus}>{result.status}</Text>
+            <Text style={styles.resultStatus}>{SCAN_STATUS_LABELS_FR[result.status] ?? result.status}</Text>
             {result.event_name && <Text style={styles.resultMeta}>{result.event_name}</Text>}
             {result.category_name && <Text style={styles.resultMeta}>{result.category_name}</Text>}
           </View>

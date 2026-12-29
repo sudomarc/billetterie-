@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { supabase } from '@/lib/providers';
+import { EVENT_STATUS_LABELS_FR } from '@billetterie/shared';
 import type { Event } from '@billetterie/shared';
 
 export default function EventsListScreen() {
@@ -49,7 +50,7 @@ export default function EventsListScreen() {
         renderItem={({ item }) => (
           <Pressable style={styles.card} onPress={() => router.push(`/events/${item.id}`)}>
             <Text style={styles.cardTitle}>{item.name}</Text>
-            <Text style={styles.cardMeta}>{item.status} — {new Date(item.start_at).toLocaleString('fr-FR')}</Text>
+            <Text style={styles.cardMeta}>{EVENT_STATUS_LABELS_FR[item.status] ?? item.status} — {new Date(item.start_at).toLocaleString('fr-FR')}</Text>
           </Pressable>
         )}
       />
