@@ -23,8 +23,7 @@
       "typedRoutes": true
     },
     "extra": {
-      "router": { "origin": false },
-      "eas": { "projectId": "" }
+      "router": { "origin": false }
     },
     "owner": "sudomarc",
     "runtimeVersion": {

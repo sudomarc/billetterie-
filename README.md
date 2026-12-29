@@ -71,6 +71,12 @@ pnpm check
 
 `pnpm build` exporte les bundles natifs Android et iOS des deux applications. Il ne construit aucun bundle web.
 
+Régression backend (base Postgres éphémère, données synthétiques, après migrations) :
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security_regression.sql
+```
+
 ## Structure
 
 ```text
@@ -101,9 +107,39 @@ billetterie-/
 - Les clés privées, clés Mobile Money et secrets de webhook restent côté serveur.
 - Les migrations et tests utilisent une base locale ou éphémère, jamais la production.
 
-## État
+## État (vérifié le 2026-12-29, review 3 cycles)
 
-Le dépôt constitue le socle technique. Les parcours métier listés dans les issues restent à implémenter et à valider ; la présence des deux applications ne signifie pas que tous les flux client ou d'administration sont déjà disponibles.
+Socle technique + parcours de base. Ce qui existe réellement dans le code :
+
+- Client : liste/détail d'événements publics, checkout en deux étapes
+  (total affiché avant paiement : billets + frais fixes **une seule fois
+  par commande** + commission), billets avec QR code.
+- Admin : connexion, compteurs, liste/détail/création d'événement
+  (une catégorie), scanner QR.
+- Backend : migrations Supabase (schéma, RLS, stock atomique, checkout
+  idempotent, ledger, remboursements, scans à usage unique) et régression
+  de sécurité SQL sur base éphémère (`supabase/tests/security_regression.sql`).
+
+Ce qui n'existe **pas** encore, malgré les constantes/schémas préparés :
+
+- **Aucun paiement réel** : le checkout appelle `confirm_payment_mock`
+  (sandbox, étiqueté comme tel dans l'app). Aucun webhook Orange Money /
+  MTN MoMo, aucune Edge Function. **Ne pas déployer en production avec
+  `confirm_payment_mock` actif** : le retirer ou le verrouiller avant
+  l'intégration d'un vrai fournisseur.
+- Aucune notification envoyée (la table `notifications` est alimentée,
+  rien ne l'expédie : pas d'email/WhatsApp/push).
+- Aucune interface de remboursement, de gestion des associés/contrôleurs,
+  de finances/ledger, ni d'édition d'événement au-delà du statut.
+- Pas de compte acheteur permanent : le checkout utilise une session
+  invitée Supabase (rôle `customer`). **Prérequis** : activer
+  « Anonymous sign-ins » dans le projet Supabase, sinon le checkout échoue.
+- Devise par défaut **XOF** (trigger commission + écrans) ; GNF est
+  accepté à la création d'événement mais l'alignement de la devise de
+  commission exige le propriétaire. Décision produit à trancher.
+- EAS : aucun `projectId` configuré ; le workflow APK échouera tant que
+  `eas init` n'a pas été fait pour chaque app.
+- Expo SDK 51 (ancien) : montée de version majeure à planifier séparément.
 
 ## Licence
 
