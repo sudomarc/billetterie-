@@ -115,6 +115,7 @@ export const ROLES = {
   OWNER: 'owner' as const,
   ASSOCIATE: 'associate' as const,
   CONTROLLER: 'controller' as const,
+  CUSTOMER: 'customer' as const,
 } as const;
 
 export const ROLE_HIERARCHY = {

@@ -4,7 +4,7 @@
  */
 
 /** Rôles utilisateurs */
-export type UserRole = 'owner' | 'associate' | 'controller';
+export type UserRole = 'owner' | 'associate' | 'controller' | 'customer';
 
 /** Statuts d'événement */
 export type EventStatus = 'draft' | 'published' | 'sales_open' | 'sales_closed' | 'ongoing' | 'completed' | 'cancelled';
