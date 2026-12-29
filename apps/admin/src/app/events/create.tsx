@@ -16,6 +16,7 @@ export default function CreateEventScreen() {
   const [categoryName, setCategoryName] = useState('Standard');
   const [price, setPrice] = useState('5000');
   const [stock, setStock] = useState('100');
+  const [currency, setCurrency] = useState('XOF');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,11 +26,43 @@ export default function CreateEventScreen() {
       setError('Nom requis.');
       return;
     }
+    const priceUnits = Number(price.replace(',', '.'));
+    if (!Number.isFinite(priceUnits) || priceUnits < 0) {
+      setError('Prix invalide (nombre positif attendu).');
+      return;
+    }
+    const stockTotal = stock.trim() ? Number(stock) : null;
+    if (stockTotal !== null && (!Number.isInteger(stockTotal) || stockTotal <= 0)) {
+      setError('Stock invalide (entier positif, ou vide = illimité).');
+      return;
+    }
+    const devise = currency.trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(devise)) {
+      setError('Devise invalide (code ISO 3 lettres, ex : XOF, GNF).');
+      return;
+    }
+    const dates = [startAt, endAt, salesStart, salesEnd].map((value) => new Date(value).getTime());
+    if (dates.some((value) => Number.isNaN(value))) {
+      setError('Dates invalides (format ISO attendu).');
+      return;
+    }
+    if (dates[1]! <= dates[0]!) {
+      setError('La fin doit être après le début.');
+      return;
+    }
     setLoading(true);
     try {
+      // organizer_id est NOT NULL : sans lui, la création échouait toujours.
+      const userResult = await supabase.auth.getUser();
+      const organizerId = userResult.data.user?.id ?? null;
+      if (!organizerId) {
+        setError('Connectez-vous avant de créer un événement.');
+        return;
+      }
       const eventResult = await supabase
         .from('events')
         .insert({
+          organizer_id: organizerId,
           name: name.trim(),
           description: description.trim() ? description.trim() : null,
           category: category.trim(),
@@ -46,29 +79,49 @@ export default function CreateEventScreen() {
       const eventData = eventResult.data as { id: string } | null;
       const eventError = eventResult.error as { message?: string } | null;
       if (eventError !== null || !eventData) {
-        setError(eventError?.message ?? 'Création impossible.');
+        setError('Création impossible (droits insuffisants ?).');
         return;
       }
-      const priceCents = Math.max(0, Math.round(Number(price) * 100));
-      const stockTotal = stock.trim() ? Number(stock) : null;
       const { error: categoryError } = await supabase.from('ticket_categories').insert({
         event_id: eventData.id,
         name: categoryName.trim() || 'Standard',
-        type: 'paid',
-        price: priceCents,
-        currency: 'XOF',
+        type: priceUnits === 0 ? 'free' : 'paid',
+        price: Math.round(priceUnits * 100),
+        currency: devise,
         stock_total: stockTotal,
         is_active: true,
         sort_order: 0,
       });
       if (categoryError) {
-        setError(categoryError.message);
+        // Pas d'événement publié orphelin sans catégorie.
+        await supabase.from('events').delete().eq('id', eventData.id);
+        setError('Création de la catégorie impossible, événement annulé.');
         return;
       }
-      // Move to sales_open
-      await supabase.from('events').update({ status: 'sales_open' }).eq('id', eventData.id);
+      // Aligner la devise de l'accord de commission (créé par trigger en XOF)
+      // sur celle des billets, sinon create_order rejettera les commandes.
+      if (devise !== 'XOF') {
+        const commissionResult = await supabase
+          .from('event_commissions')
+          .update({ currency: devise })
+          .eq('event_id', eventData.id)
+          .select('event_id');
+        if (commissionResult.error !== null || (commissionResult.data?.length ?? 0) === 0) {
+          setError("Événement créé, mais devise de commission non alignée (propriétaire requis). Corrigez avant d'ouvrir les ventes.");
+          return;
+        }
+      }
+      const openResult = await supabase
+        .from('events')
+        .update({ status: 'sales_open' })
+        .eq('id', eventData.id)
+        .select('id');
+      if (openResult.error !== null || (openResult.data?.length ?? 0) === 0) {
+        setError("Événement créé mais ventes non ouvertes. Ouvrez-les depuis le détail de l'événement.");
+        return;
+      }
       router.replace('/events');
-    } catch (err) {
+    } catch {
       setError('Une erreur est survenue.');
     } finally {
       setLoading(false);
@@ -98,6 +151,7 @@ export default function CreateEventScreen() {
         <Text style={styles.section}>Catégorie de billet</Text>
         {input('Nom catégorie', categoryName, setCategoryName)}
         {input('Prix (unités)', price, setPrice)}
+        {input('Devise (XOF, GNF...)', currency, setCurrency)}
         {input('Stock (vide = illimité)', stock, setStock)}
         <Pressable style={[styles.button, loading && styles.buttonDisabled]} onPress={() => void handleSubmit()} disabled={loading}>
           {loading ? <ActivityIndicator color="white" /> : <Text style={styles.buttonText}>Créer</Text>}

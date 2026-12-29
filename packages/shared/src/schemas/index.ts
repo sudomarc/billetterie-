@@ -37,7 +37,7 @@ export const idempotencyKeySchema = z.string().min(16).max(64, { message: 'Clé 
 // Enums
 // ============================================
 
-export const userRoleSchema = z.enum(['owner', 'associate', 'controller'] as const);
+export const userRoleSchema = z.enum(['owner', 'associate', 'controller', 'customer'] as const);
 export const eventStatusSchema = z.enum(['draft', 'published', 'sales_open', 'sales_closed', 'ongoing', 'completed', 'cancelled'] as const);
 export const ticketTypeSchema = z.enum(['free', 'paid', 'donation'] as const);
 export const orderStatusSchema = z.enum(['pending', 'confirmed', 'cancelled', 'refunded', 'partially_refunded'] as const);

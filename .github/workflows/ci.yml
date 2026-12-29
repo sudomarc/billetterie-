@@ -106,3 +106,6 @@ jobs:
       - name: Verify schema
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT count(*) AS tables FROM information_schema.tables WHERE table_schema = 'public';"
+
+      - name: Security regression (ephemeral DB, synthetic data)
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security_regression.sql

@@ -11,7 +11,7 @@ export const APP_NAME = 'Billetterie CARBONE';
 export const APP_VERSION = '0.1.0';
 
 export const DEFAULT_CURRENCY = 'XOF';
-export const SUPPORTED_CURRENCIES = ['XOF', 'EUR', 'USD'] as const;
+export const SUPPORTED_CURRENCIES = ['XOF', 'GNF', 'EUR', 'USD'] as const;
 
 export const DEFAULT_LOCALE = 'fr-FR';
 export const SUPPORTED_LOCALES = ['fr-FR', 'en-US'] as const;
@@ -79,8 +79,8 @@ export const LIMITS = {
 
 export const ENV_KEYS = {
   // Supabase
-  SUPABASE_URL: 'NEXT_PUBLIC_SUPABASE_URL',
-  SUPABASE_ANON_KEY: 'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+  SUPABASE_URL: 'EXPO_PUBLIC_SUPABASE_URL',
+  SUPABASE_ANON_KEY: 'EXPO_PUBLIC_SUPABASE_ANON_KEY',
   SUPABASE_SERVICE_ROLE_KEY: 'SUPABASE_SERVICE_ROLE_KEY',
   DATABASE_URL: 'DATABASE_URL',
 
@@ -103,7 +103,7 @@ export const ENV_KEYS = {
   SUPABASE_STORAGE_BUCKET_COVERS: 'SUPABASE_STORAGE_BUCKET_COVERS',
 
   // App
-  APP_URL: 'NEXT_PUBLIC_APP_URL',
+  APP_URL: 'EXPO_PUBLIC_APP_URL',
   ADMIN_APP_SCHEME: 'ADMIN_APP_SCHEME',
 } as const;
 
@@ -115,6 +115,7 @@ export const ROLES = {
   OWNER: 'owner' as const,
   ASSOCIATE: 'associate' as const,
   CONTROLLER: 'controller' as const,
+  CUSTOMER: 'customer' as const,
 } as const;
 
 export const ROLE_HIERARCHY = {
@@ -164,6 +165,34 @@ export const EVENT_STATUS_TRANSITIONS: Record<string, string[]> = {
   [EVENT_STATUSES.COMPLETED]: [],
   [EVENT_STATUSES.CANCELLED]: [],
 } as const;
+
+export const EVENT_STATUS_LABELS_FR: Record<string, string> = {
+  draft: 'Brouillon',
+  published: 'Publié',
+  sales_open: 'Ventes ouvertes',
+  sales_closed: 'Ventes fermées',
+  ongoing: 'En cours',
+  completed: 'Terminé',
+  cancelled: 'Annulé',
+};
+
+export const TICKET_STATUS_LABELS_FR: Record<string, string> = {
+  valid: 'Valide',
+  used: 'Déjà utilisé',
+  cancelled: 'Annulé',
+  refunded: 'Remboursé',
+};
+
+export const SCAN_STATUS_LABELS_FR: Record<string, string> = {
+  valid: 'Billet valide — entrée autorisée',
+  already_used: 'Billet déjà utilisé',
+  invalid: 'Billet invalide',
+  cancelled: 'Billet annulé',
+  refunded: 'Billet remboursé',
+  expired: 'Billet expiré',
+  event_not_started: "L'événement n'a pas encore commencé",
+  event_ended: "L'événement est terminé",
+};
 
 export const ORDER_STATUSES = {
   PENDING: 'pending' as const,

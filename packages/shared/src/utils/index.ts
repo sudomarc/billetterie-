@@ -25,11 +25,13 @@ export function unitsToCents(units: number | string | Decimal): number {
 /** Formate centimes en chaîne lisible (ex: 1550 → "15,50 XOF") */
 export function formatCents(cents: number, currency = 'XOF', locale = 'fr-FR'): string {
   const units = centsToUnits(cents);
+  // Ne jamais arrondir silencieusement : 1550 centimes = 15,50, pas 16.
+  const hasFraction = cents % 100 !== 0;
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: hasFraction ? 2 : 0,
   }).format(units.toNumber());
 }
 
@@ -89,6 +91,25 @@ export function computeOrderBreakdown(
   feesShareCarboneBps: number,
   feesShareBilletterieBps: number
 ): OrderFinancialBreakdown {
+  // Validation : montants entiers non négatifs, parts totalisant 100 %.
+  for (const line of lines) {
+    if (!Number.isInteger(line.quantity) || line.quantity <= 0
+        || !Number.isInteger(line.unitPriceCents) || line.unitPriceCents < 0) {
+      throw new RangeError('Ligne de commande invalide (quantité / prix unitaire)');
+    }
+  }
+  if (!Number.isInteger(fixedFeesCents) || fixedFeesCents < 0) {
+    throw new RangeError('Frais fixes invalides');
+  }
+  for (const bps of [clientCommissionRateBps, ticketPriceShareBilletterieBps,
+      ticketPriceShareOrganizerBps, feesShareCarboneBps, feesShareBilletterieBps]) {
+    if (!isValidBps(bps)) throw new RangeError('Taux en basis points invalide (0-10000)');
+  }
+  if (ticketPriceShareBilletterieBps + ticketPriceShareOrganizerBps !== 10000
+      || feesShareCarboneBps + feesShareBilletterieBps !== 10000) {
+    throw new RangeError('Les parts doivent totaliser 10000 bps (100 %)');
+  }
+
   // Sous-total billets
   const subtotalTickets = lines.reduce(
     (sum, line) => sum + new Decimal(line.quantity).times(line.unitPriceCents).toNumber(),
@@ -101,17 +122,19 @@ export function computeOrderBreakdown(
   // Total
   const totalAmount = subtotalTickets + fixedFeesCents + commissionAmount;
 
-  // Partage prix billets (sur subtotalTickets)
+  // Partages : première part arrondie half-up, seconde = reste, pour que
+  // la somme des parts égale toujours le total (même règle que le ledger SQL).
+  const ticketBilletterie = calculateSplit(subtotalTickets, ticketPriceShareBilletterieBps);
   const ticketPriceShare = {
-    billetterie: calculateSplit(subtotalTickets, ticketPriceShareBilletterieBps),
-    organizer: calculateSplit(subtotalTickets, ticketPriceShareOrganizerBps),
+    billetterie: ticketBilletterie,
+    organizer: subtotalTickets - ticketBilletterie,
   };
 
-  // Partage frais + commission (sur fixedFeesCents + commissionAmount)
   const feesTotal = fixedFeesCents + commissionAmount;
+  const feesCarbone = calculateSplit(feesTotal, feesShareCarboneBps);
   const feesShare = {
-    carbone: calculateSplit(feesTotal, feesShareCarboneBps),
-    billetterie: calculateSplit(feesTotal, feesShareBilletterieBps),
+    carbone: feesCarbone,
+    billetterie: feesTotal - feesCarbone,
   };
 
   return {
@@ -142,16 +165,26 @@ export function validateSharesSumTo100(
 // ============================================
 
 /** Génère un code unique court pour billet (ex: "EVT-A1B2C3") */
+function randomBase36(length: number): string {
+  const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const cryptoObj = (globalThis as { crypto?: { getRandomValues?: (a: Uint32Array) => Uint32Array } }).crypto;
+  if (cryptoObj?.getRandomValues) {
+    const values = cryptoObj.getRandomValues(new Uint32Array(length));
+    return Array.from(values, (v) => alphabet[v % 36]).join('');
+  }
+  let out = '';
+  for (let i = 0; i < length; i += 1) out += alphabet[Math.floor(Math.random() * 36)];
+  return out;
+}
+
 export function generateTicketCode(eventPrefix: string): string {
-  const randomPart = Math.random().toString(36).substring(2, 8).toUpperCase();
-  return `${eventPrefix}-${randomPart}`;
+  return `${eventPrefix}-${randomBase36(10)}`;
 }
 
 /** Génère une clé d'idempotence */
 export function generateIdempotencyKey(prefix = 'ord'): string {
   const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).substring(2, 12);
-  return `${prefix}_${timestamp}_${random}`;
+  return `${prefix}_${timestamp}_${randomBase36(16).toLowerCase()}`;
 }
 
 // ============================================

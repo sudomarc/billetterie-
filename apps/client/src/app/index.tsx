@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { supabase } from '@/lib/providers';
+import { EVENT_STATUS_LABELS_FR } from '@billetterie/shared';
 import type { Event } from '@billetterie/shared';
 
 const PUBLIC_STATUSES = ['published', 'sales_open', 'ongoing'];
@@ -31,6 +32,7 @@ export default function HomeScreen() {
       .select('*')
       .eq('is_public', true)
       .in('status', PUBLIC_STATUSES)
+      .gte('end_at', new Date().toISOString())
       .order('start_at', { ascending: true });
 
     if (fetchError) {
@@ -116,7 +118,7 @@ export default function HomeScreen() {
             <Text style={styles.cardMeta}>
               {new Date(item.start_at).toLocaleString('fr-FR')} — {item.venue_name ?? 'Lieu à confirmer'}
             </Text>
-            <Text style={styles.cardStatus}>{item.status}</Text>
+            <Text style={styles.cardStatus}>{EVENT_STATUS_LABELS_FR[item.status] ?? item.status}</Text>
           </Pressable>
         )}
       />
